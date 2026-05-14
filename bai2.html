@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Instagram</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            width: 95%;
+            max-width: 900px;
+            height: 95vh;
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: #fff;
+            padding: 16px 20px;
+            border-bottom: 1px solid #dbdbdb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+       .header h1 {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: #262626; /* Fallback nếu gradient không hỗ trợ */
+    letter-spacing: 0.5px;
+}
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .back-btn {
+            background: none; border: none; font-size: 24px; cursor: pointer;
+            color: #262626; padding: 8px; border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .back-btn:hover { background: #efefef; }
+        .header-btn {
+            background: #fafafa; border: 1px solid #dbdbdb; color: #262626;
+            padding: 8px 16px; border-radius: 20px; cursor: pointer;
+            font-size: 14px; font-weight: 500; transition: 0.2s;
+        }
+        .header-btn:hover { background: #efefef; }
+        
+        .login-screen {
+            flex: 1; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            padding: 40px; background: #fafafa;
+        }
+        .login-box {
+            background: #fff; padding: 40px; border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            text-align: center; max-width: 380px; width: 100%;
+        }
+        .login-box h2 { margin-bottom: 24px; color: #262626; font-size: 22px; }
+        .login-box input, .login-box select {
+            padding: 12px; width: 100%; background: #fafafa;
+            border: 1px solid #dbdbdb; border-radius: 8px;
+            margin-bottom: 12px; font-size: 14px;
+        }
+        .btn {
+            padding: 12px; background: #0095f6; color: #fff;
+            border: none; border-radius: 8px; font-size: 15px;
+            font-weight: 600; cursor: pointer; width: 100%;
+            transition: 0.2s;
+        }
+        .btn:hover { background: #1877f2; }
+        .btn-secondary {
+            background: #efefef; color: #262626; margin-top: 10px;
+        }
+        .btn-secondary:hover { background: #dbdbdb; }
+        
+        .chat-screen { display: none; flex: 1; flex-direction: column; }
+        .tabs {
+            display: flex; background: #fff; border-bottom: 1px solid #dbdbdb;
+        }
+        .tab {
+            flex: 1; padding: 14px; text-align: center; cursor: pointer;
+            border-bottom: 2px solid transparent; font-weight: 600;
+            color: #8e8e8e; font-size: 14px;
+        }
+        .tab.active { border-bottom-color: #0095f6; color: #262626; }
+        .tab-content { display: none; padding: 16px; flex: 1; overflow-y: auto; flex-direction: column; }
+        .tab-content.active { display: flex; }
+        
+        .chat-header { padding: 12px 16px; background: #fff; border-bottom: 1px solid #dbdbdb; display: flex; justify-content: space-between; align-items: center; }
+        .chat-body { flex: 1; overflow-y: auto; padding: 16px; background: #fff; }
+        .message { margin-bottom: 14px; display: flex; flex-direction: column; }
+        .message.sent { align-items: flex-end; }
+        .message.received { align-items: flex-start; }
+        .message.system { align-items: center; color: #8e8e8e; font-size: 12px; margin: 8px 0; }
+        .message-bubble { max-width: 75%; padding: 10px 14px; border-radius: 18px; word-wrap: break-word; font-size: 15px; line-height: 1.4; }
+        .message.sent .message-bubble { background: #0095f6; color: #fff; border-bottom-right-radius: 4px; }
+        .message.received .message-bubble { background: #efefef; color: #262626; border-bottom-left-radius: 4px; }
+        .message.admin .message-bubble { background: linear-gradient(45deg, #833AB4, #E1306C); color: #fff; font-weight: 500; }
+        .message-time { font-size: 10px; color: #8e8e8e; margin-top: 4px; padding: 0 4px; }
+        .chat-input { padding: 16px; background: #fff; border-top: 1px solid #dbdbdb; display: flex; gap: 10px; }
+        .chat-input input { flex: 1; padding: 10px 14px; border: 1px solid #dbdbdb; border-radius: 24px; font-size: 15px; }
+        
+        .user-list { padding: 10px 16px; background: #fafafa; border-bottom: 1px solid #dbdbdb; font-size: 13px; }
+        .user-list span {
+            display: inline-block; margin: 4px; cursor: pointer; padding: 6px 12px;
+            background: #fff; border-radius: 15px; border: 1px solid #dbdbdb;
+        }
+        .user-list span:hover, .user-list span.selected { background: #0095f6; color: #fff; }
+        
+        .room-info { background: #e7f3ff; color: #00509e; padding: 8px 12px; text-align: center; font-size: 12px; }
+        .badge { background: #efefef; padding: 4px 10px; border-radius: 12px; font-size: 12px; color: #262626; }
+        .hidden { display: none !important; }
+        .notice { background: #e7f3ff; border: 1px solid #b3d9ff; padding: 10px; margin: 10px 0; border-radius: 8px; font-size: 12px; color: #00509e; }
+        
+        /* Modal xác nhận thoát */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-box {
+            background: #fff; padding: 24px; border-radius: 16px;
+            text-align: center; max-width: 320px; width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .modal-box h3 { margin-bottom: 16px; color: #262626; }
+        .modal-box p { color: #8e8e8e; margin-bottom: 20px; font-size: 14px; }
+        .modal-buttons { display: flex; gap: 10px; }
+        .modal-buttons button { flex: 1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <button id="backBtn" class="back-btn hidden" onclick="goBack()" title="Quay lại">⬅️</button>
+                <h1>Chat Instagram</h1>
+            </div>
+            <button class="header-btn" onclick="showRoomPanel()">📍 Phòng</button>
+        </div>
+        
+        <div id="loginScreen" class="login-screen">
+            <div class="login-box">
+                <h2>Đăng nhập Chat Instagram</h2>
+                <div class="notice">💡 Mở nhiều tab để test chat giữa các tab!</div>
+                <input type="text" id="username" placeholder="Username..." maxlength="20">
+                <select id="chatMode">
+                    <option value="1on1">🔒 Chat 1:1 (Private)</option>
+                    <option value="1onN">📢 Chat 1:N (Channel)</option>
+                    <option value="NonN">💬 Chat N:N (Group)</option>
+                </select>
+                <button class="btn" onclick="login()">VÀO CHAT</button>
+            </div>
+        </div>
+
+        <div id="chatScreen" class="chat-screen">
+            <div class="chat-header">
+                <div style="font-weight:600;">
+                    <span id="currentUser"></span> 
+                    <span id="modeBadge" class="badge"></span>
+                </div>
+                <span id="roomBadge" class="hidden"></span>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('chat')">💬 Tin nhắn</div>
+                <div class="tab" onclick="switchTab('users')">👥 Online</div>
+            </div>
+            
+            <div id="tab-chat" class="tab-content active">
+                <div id="userList" class="user-list"></div>
+                <div id="roomInfo" class="room-info hidden"></div>
+                <div id="chatBody" class="chat-body"></div>
+                <div class="chat-input">
+                    <input type="text" id="messageInput" placeholder="Nhắn tin..." onkeypress="if(event.key==='Enter')sendMessage()">
+                    <button class="btn" style="width:auto;padding:10px 20px;" onclick="sendMessage()">Gửi</button>
+                </div>
+            </div>
+            
+            <div id="tab-users" class="tab-content">
+                <div style="font-weight:600;margin-bottom:10px;">Người đang online:</div>
+                <div id="onlineList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal xác nhận thoát -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-box">
+            <h3>👋 Bạn có chắc muốn thoát?</h3>
+            <p>Dữ liệu chat hiện tại sẽ không được lưu.</p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal()">Ở lại</button>
+                <button class="btn" onclick="confirmLogout()">Đăng xuất</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const channel = new BroadcastChannel('chat_instagram');
+        let username = '', chatMode = '', currentRoom = '', isAdmin = false, targetUser = '';
+        let users = new Set(), rooms = {}, roomAdmins = {};
+
+        function broadcast(type, data) {
+            channel.postMessage({ type, data, from: username, timestamp: Date.now() });
+        }
+
+        function showNotif(msg) {
+            const n = document.createElement('div');
+            n.style.cssText = 'position:fixed;top:20px;right:20px;background:#0095f6;color:#fff;padding:12px 20px;border-radius:10px;z-index:9999;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.2);animation:slideIn 0.3s ease';
+            n.textContent = msg; document.body.appendChild(n); setTimeout(()=>n.remove(), 3000);
+        }
+        document.head.insertAdjacentHTML('beforeend', `<style>@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}</style>`);
+
+        // ========== NÚT QUAY LẠI ==========
+        function goBack() {
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+        }
+
+        function confirmLogout() {
+            broadcast('logout', { username });
+            // Reset tất cả
+            username = ''; chatMode = ''; currentRoom = ''; isAdmin = false; targetUser = '';
+            users.clear(); rooms = {}; roomAdmins = {};
+            // Ẩn chat, hiện login
+            document.getElementById('chatScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('backBtn').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('active');
+            showNotif('👋 Đã đăng xuất');
+        }
+
+        function login() {
+            username = document.getElementById('username').value.trim();
+            chatMode = document.getElementById('chatMode').value;
+            if (!username) return alert('Nhập username!');
+            users.add(username);
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('chatScreen').style.display = 'flex';
+            document.getElementById('backBtn').classList.remove('hidden');
+            document.getElementById('currentUser').textContent = username;
+            document.getElementById('modeBadge').textContent = {'1on1':'1:1','1onN':'1:N','NonN':'N:N'}[chatMode];
+            broadcast('login', { username, mode: chatMode });
+            updateUserList();
+            addSystemMsg('✅ Chào mừng đến với Chat Instagram!');
+            if (chatMode !== '1on1') setTimeout(showRoomOptions, 500);
+        }
+
+        function switchTab(t) {
+            document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tab-'+t).classList.add('active');
+        }
+        function showRoomPanel() { switchTab('users'); }
+
+        function showRoomOptions() {
+            const c = confirm('OK: Tạo phòng mới\nCancel: Tham gia phòng có sẵn');
+            const name = prompt(c?'Tên phòng mới:':'Tên phòng muốn tham gia:');
+            if (name && name.trim()) c ? createRoom(name.trim()) : joinRoom(name.trim());
+        }
+
+        function createRoom(name) {
+            if (rooms[name]) return alert('Phòng đã tồn tại!');
+            rooms[name] = [username]; currentRoom = name;
+            if (chatMode==='1onN') { roomAdmins[name] = username; isAdmin = true; }
+            document.getElementById('roomInfo').innerHTML = chatMode==='1onN' ? '👑 Bạn là Admin (Chỉ bạn được gửi)' : '💬 Mọi người đều gửi được';
+            document.getElementById('roomInfo').classList.remove('hidden');
+            document.getElementById('roomBadge').textContent = '📍 '+name;
+            broadcast('room_create', { room: name, admin: username, mode: chatMode });
+            addSystemMsg('✅ Đã tạo phòng "'+name+'"');
+        }
+
+        function joinRoom(name) {
+            if (!rooms[name]) return alert('Phòng không tồn tại!');
+            rooms[name].push(username); currentRoom = name;
+            isAdmin = roomAdmins[name]===username;
+            document.getElementById('roomInfo').innerHTML = (chatMode==='1onN' && !isAdmin) ? '👁️ Chỉ xem (Admin mới gửi)' : '💬 Mọi người đều gửi được';
+            document.getElementById('roomInfo').classList.remove('hidden');
+            document.getElementById('roomBadge').textContent = '📍 '+name;
+            broadcast('room_join', { room: name, user: username });
+            addSystemMsg('✅ Đã tham gia phòng "'+name+'"');
+        }
+
+        function selectUser(u) {
+            targetUser = u;
+            document.querySelectorAll('.user-list span').forEach(e=>e.classList.remove('selected'));
+            const el = document.getElementById('user-'+u);
+            if (el) el.classList.add('selected');
+            addSystemMsg('💬 Đang chat với "'+u+'"');
+            document.getElementById('messageInput').placeholder = 'Nhắn cho '+u+'...';
+            document.getElementById('messageInput').focus();
+            switchTab('chat');
+        }
+
+        function sendMessage() {
+            const inp = document.getElementById('messageInput');
+            const msg = inp.value.trim(); if (!msg) return;
+            const time = new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+            if (chatMode==='1on1') {
+                if (!targetUser) return alert('Chọn người nhận!');
+                broadcast('priv_msg', { to: targetUser, msg, time });
+                addMsg('Bạn', msg, time, 'sent');
+            } else {
+                if (!currentRoom) return alert('Tạo hoặc tham gia phòng!');
+                if (chatMode==='1onN' && !isAdmin) return alert('Chỉ Admin được gửi!');
+                broadcast('room_msg', { room: currentRoom, msg, time, admin: isAdmin });
+                addMsg(username, msg, time, isAdmin?'admin':'sent');
+            }
+            inp.value='';
+        }
+
+        function addMsg(from, text, time, type) {
+            const b = document.getElementById('chatBody');
+            const d = document.createElement('div'); d.className='message '+type;
+            d.innerHTML=`<div class="message-bubble">${text}</div><div class="message-time">${time}</div>`;
+            b.appendChild(d); b.scrollTop=b.scrollHeight;
+        }
+
+        function addSystemMsg(t) {
+            const b = document.getElementById('chatBody');
+            const d = document.createElement('div'); d.className='message system'; d.textContent=t;
+            b.appendChild(d); b.scrollTop=b.scrollHeight;
+        }
+
+        function updateUserList() {
+            const u = document.getElementById('userList');
+            const o = document.getElementById('onlineList');
+            const others = Array.from(users).filter(x=>x!==username);
+            if (chatMode==='1on1') {
+                u.innerHTML = others.length ? '<b>👥 Online:</b> '+others.map(x=>`<span id="user-${x}" onclick="selectUser('${x}')">${x}</span>`).join('') : '<span style="color:#8e8e8e">Chưa có ai online</span>';
+            } else {
+                u.innerHTML = '<b>👥 Đang online:</b> '+Array.from(users).join(', ');
+            }
+            o.innerHTML = Array.from(users).map(x=>`<div style="padding:8px;border-bottom:1px solid #efefef">${x}${x===username?' <span style="color:#0095f6">(bạn)</span>':''}</div>`).join('') || '<span style="color:#8e8e8e">Chỉ có bạn online</span>';
+        }
+
+        channel.onmessage = e => {
+            const {type, data, from} = e.data; if (from===username) return;
+            const time = new Date(data.timestamp).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+            switch(type) {
+                case 'login': if(data.mode===chatMode){users.add(data.username);updateUserList();addSystemMsg('👋 '+data.username+' đã tham gia');} break;
+                case 'logout': users.delete(data.username);updateUserList(); break;
+                case 'priv_msg': if(data.to===username){addMsg(from,data.msg,data.time,'received');showNotif('💬 '+from+': '+data.msg);} break;
+                case 'room_msg': if(data.room===currentRoom) addMsg(from,data.msg,data.time,data.admin?'admin':'received'); break;
+                case 'room_create': if(data.mode===chatMode){rooms[data.room]=[data.admin];if(data.mode==='1onN')roomAdmins[data.room]=data.admin;addSystemMsg('🏠 '+from+' tạo phòng "'+data.room+'"');} break;
+                case 'room_join': if(rooms[data.room]){rooms[data.room].push(data.user);addSystemMsg('🚪 '+data.user+' tham gia "'+data.room+'"');} break;
+            }
+        };
+
+        // Nút back cũng hoạt động khi nhấn ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !document.getElementById('loginScreen').classList.contains('hidden')) {
+                // Không làm gì khi đang ở login
+            } else if (e.key === 'Escape') {
+                goBack();
+            }
+        });
+
+        window.onbeforeunload = () => {
+            if (username) broadcast('logout',{username});
+        };
+    </script>
+</body>
+</html>
